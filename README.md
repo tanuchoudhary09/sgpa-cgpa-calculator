@@ -3,7 +3,7 @@
 A full-stack SGPA and CGPA calculator built with a shared **FastAPI** backend, a lightweight **web frontend**, and a cross-platform **Flutter** mobile app.
 
 ## Live Demo & API
-* **Live Web App:** https://sgpa-cgpa-fastapi-2oho.vercel.app
+* **Live Web App:** https://sgpa-cgpa-calculator-web.vercel.app/
 * **Backend API Docs (Swagger):** https://sgpa-cgpa-fastapi-2oho.vercel.app/docs
 
 ## Demo & Screenshots
