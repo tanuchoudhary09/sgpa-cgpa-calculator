@@ -9,12 +9,13 @@ A full-stack SGPA and CGPA calculator built with a shared **FastAPI** backend, a
 ## Demo & Screenshots
 
 ### Web Frontend
-![Web App Screenshot](demo/web-input.png)
-![Web App Result](demo/web-result.png)
+![Web app input](demo/Screenshot%202026-12-29%20144233.png)
+![Web app result](demo/Screenshot%202026-12-29%20144331.png)
 
 ### Flutter Mobile App
-![Flutter App Demo](demo/app-home.png)
-![Flutter App Result](demo/app-result.png)
+![Flutter app sgpa tab](demo/Screenshot%202026-12-29%20144757.png)
+![Flutter app sgpa result](demo/Screenshot%202026-12-29%20145258.png)
+![FLutter cgpa tab result](demo/Screenshot%202026-12-29%20145517.png)
 
 ## Tech Stack
 * **Backend:** Python, FastAPI, Pydantic, Uvicorn (deployed on Vercel)
