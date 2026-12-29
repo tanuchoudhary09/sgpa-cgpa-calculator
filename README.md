@@ -3,8 +3,8 @@
 A full-stack SGPA and CGPA calculator built with a shared **FastAPI** backend, a lightweight **web frontend**, and a cross-platform **Flutter** mobile app.
 
 ## Live Demo & API
-* **Live Web App:** [Your Vercel URL here]
-* **Backend API Docs (Swagger):** [Your Vercel URL]/docs
+* **Live Web App:** https://sgpa-cgpa-fastapi-2oho.vercel.app
+* **Backend API Docs (Swagger):** https://sgpa-cgpa-fastapi-2oho.vercel.app/docs
 
 ## Demo & Screenshots
 
@@ -15,8 +15,6 @@ A full-stack SGPA and CGPA calculator built with a shared **FastAPI** backend, a
 ### Flutter Mobile App
 ![Flutter App Demo](demo/app-home.png)
 ![Flutter App Result](demo/app-result.png)
-
-<!-- If you recorded an .mp4 video, edit this README on GitHub directly and drag-and-drop the .mp4 file here so GitHub embeds a playable video! -->
 
 ## Tech Stack
 * **Backend:** Python, FastAPI, Pydantic, Uvicorn (deployed on Vercel)
