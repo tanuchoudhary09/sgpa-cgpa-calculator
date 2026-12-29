@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGPA & CGPA Calculator</title>
+  <!-- Load Tailwind CSS for clean, responsive styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font for clean typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+  <!-- Main Container -->
+  <main class="w-full max-w-3xl mx-auto px-4 py-8 sm:py-12">
+
+    <!-- Header Section -->
+    <header class="mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            SGPA &amp; CGPA Calculator
+          </h1>
+          <p class="text-sm text-slate-500 mt-1">
+            Minimal frontend powered by your FastAPI backend
+          </p>
+        </div>
+        <span id="connection-badge" class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          API Ready
+        </span>
+      </div>
+
+      <!-- Editable Backend API Base URL Bar -->
+      <div class="mt-4 bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <label for="api-url" class="text-xs font-semibold uppercase tracking-wider text-slate-500 px-1">
+          Backend URL
+        </label>
+        <input
+          id="api-url"
+          type="url"
+          value="https://sgpa-cgpa-fastapi-2oho.vercel.app"
+          placeholder="http://127.0.0.1:8000"
+          class="flex-1 text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+        />
+        <button
+          type="button"
+          onclick="pingBackend()"
+          class="px-3.5 py-2 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          Test /
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode Switcher Tabs (SGPA vs CGPA) -->
+    <div class="bg-slate-200/70 p-1 rounded-xl grid grid-cols-2 gap-1 mb-6">
+      <button
+        id="tab-sgpa"
+        type="button"
+        onclick="switchTab('sgpa')"
+        class="py-2.5 px-4 rounded-lg text-sm font-semibold bg-white text-indigo-600 shadow-sm transition cursor-pointer"
+      >
+        SGPA Calculator
+      </button>
+      <button
+        id="tab-cgpa"
+        type="button"
+        onclick="switchTab('cgpa')"
+        class="py-2.5 px-4 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+      >
+        CGPA Calculator
+      </button>
+    </div>
+
+    <!-- Calculator Card -->
+    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-7">
+
+      <!-- CGPA-Only Prior Standing Inputs -->
+      <div id="cgpa-prior-section" class="hidden mb-6 pb-6 border-b border-slate-100">
+        <h2 class="text-sm font-semibold text-slate-700 mb-3">Previous Academic Standing</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="prev-cgpa" class="block text-xs font-medium text-slate-600 mb-1">
+              Previous CGPA (0.0 – 10.0)
+            </label>
+            <input
+              id="prev-cgpa"
+              type="number"
+              step="0.01"
+              min="0"
+              max="10"
+              value="7.83"
+              class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label for="prev-credits" class="block text-xs font-medium text-slate-600 mb-1">
+              Previous Credits Earned
+            </label>
+            <input
+              id="prev-credits"
+              type="number"
+              step="0.5"
+              min="0.5"
+              value="36"
+              class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Courses List Header -->
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="courses-heading" class="text-sm font-semibold text-slate-700">
+          Semester Courses
+        </h2>
+        <button
+          type="button"
+          onclick="addCourseRow()"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition cursor-pointer"
+        >
+          <span>+ Add Course</span>
+        </button>
+      </div>
+
+      <!-- Column Labels (Desktop) -->
+      <div class="hidden sm:grid sm:grid-cols-12 gap-3 text-xs font-medium text-slate-400 px-1 mb-2">
+        <div class="col-span-6">Course Name</div>
+        <div class="col-span-2">Credits</div>
+        <div class="col-span-3">Grade / Point</div>
+        <div class="col-span-1 text-right"></div>
+      </div>
+
+      <!-- Course Rows Container -->
+      <div id="course-rows" class="space-y-3"></div>
+
+      <!-- Action Buttons -->
+      <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <button
+          id="calculate-btn"
+          type="button"
+          onclick="submitCalculation()"
+          class="flex-1 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm py-3 px-5 rounded-xl shadow-sm transition cursor-pointer"
+        >
+          Calculate SGPA via FastAPI
+        </button>
+        <button
+          type="button"
+          onclick="resetSampleCourses()"
+          class="px-4 py-3 text-sm font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer"
+        >
+          Reset Sample
+        </button>
+      </div>
+
+      <!-- Error / CORS Notice Box -->
+      <div id="status-box" class="hidden mt-5 rounded-xl p-4 text-sm border"></div>
+
+      <!-- Result Display Card -->
+      <div id="result-card" class="hidden mt-6 bg-slate-900 text-white rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p id="result-label" class="text-xs uppercase tracking-wider text-slate-400 font-semibold">
+              Calculated SGPA
+            </p>
+            <div class="flex items-baseline gap-3 mt-1">
+              <span id="result-gpa" class="text-4xl font-bold tracking-tight text-white">0.00</span>
+              <span class="text-sm text-slate-400">/ 10.0</span>
+            </div>
+          </div>
+          <div class="sm:text-right">
+            <span id="result-verdict" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+              First Class
+            </span>
+            <p class="text-xs text-slate-400 mt-2">
+              Total Credits: <strong id="result-credits" class="text-slate-200">0</strong>
+            </p>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <span id="result-source">Source: POST /gpa/sgpa</span>
+          <span id="result-latency"></span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-6">
+    SGPA &amp; CGPA Calculator
+  </footer>
+
+  <script>
+    let currentMode = 'sgpa';
+
+    const GRADE_POINTS = {
+      'O': 10.0,
+      'A+': 9.0,
+      'A': 8.0,
+      'B+': 7.0,
+      'B': 6.0,
+      'C': 5.0,
+      'P': 4.0,
+      'F': 0.0
+    };
+
+    const SAMPLE_COURSES = [
+      { name: 'Signals and Systems', credits: 4, grade: 'A' },
+      { name: 'Digital Logic Design', credits: 4, grade: '8.5' },
+      { name: 'Engineering Mathematics', credits: 3, grade: 'A+' }
+    ];
+
+    /**
+     * Switch between SGPA and CGPA tabs.
+     */
+    function switchTab(mode) {
+      currentMode = mode;
+      const sgpaTab = document.getElementById('tab-sgpa');
+      const cgpaTab = document.getElementById('tab-cgpa');
+      const priorSection = document.getElementById('cgpa-prior-section');
+      const coursesHeading = document.getElementById('courses-heading');
+      const calcBtn = document.getElementById('calculate-btn');
+
+      if (mode === 'sgpa') {
+        sgpaTab.className = 'py-2.5 px-4 rounded-lg text-sm font-semibold bg-white text-indigo-600 shadow-sm transition cursor-pointer';
+        cgpaTab.className = 'py-2.5 px-4 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        priorSection.classList.add('hidden');
+        coursesHeading.textContent = 'Semester Courses';
+        calcBtn.textContent = 'Calculate SGPA';
+      } else {
+        cgpaTab.className = 'py-2.5 px-4 rounded-lg text-sm font-semibold bg-white text-indigo-600 shadow-sm transition cursor-pointer';
+        sgpaTab.className = 'py-2.5 px-4 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        priorSection.classList.remove('hidden');
+        coursesHeading.textContent = 'Current Semester Courses';
+        calcBtn.textContent = 'Calculate CGPA';
+      }
+
+      hideStatusAndResult();
+    }
+
+    /**
+     * Add a dynamic course row to the form.
+     */
+    function addCourseRow(name = '', credits = 4, grade = 'A') {
+      const container = document.getElementById('course-rows');
+      const row = document.createElement('div');
+      row.className = 'course-row grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-slate-50/80 sm:bg-transparent p-3 sm:p-0 rounded-xl border sm:border-0 border-slate-200';
+
+      row.innerHTML = `
+        <div class="sm:col-span-6">
+          <input
+            type="text"
+            placeholder="Course Name (e.g., Data Structures)"
+            value="${escapeHtml(name)}"
+            class="course-name w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div class="sm:col-span-2">
+          <input
+            type="number"
+            step="0.5"
+            min="0.5"
+            max="10"
+            placeholder="Credits"
+            value="${credits}"
+            class="course-credits w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div class="sm:col-span-3">
+          <input
+            type="text"
+            placeholder="Grade (A+, 8.5)"
+            value="${escapeHtml(String(grade))}"
+            class="course-grade w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div class="sm:col-span-1 flex justify-end">
+          <button
+            type="button"
+            onclick="removeCourseRow(this)"
+            title="Remove course"
+            class="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition cursor-pointer text-sm font-bold"
+          >
+            &times;
+          </button>
+        </div>
+      `;
+
+      container.appendChild(row);
+    }
+
+    /**
+     * Remove a course row if at least one row remains.
+     */
+    function removeCourseRow(button) {
+      const rows = document.querySelectorAll('.course-row');
+      if (rows.length <= 1) {
+        showStatus('At least one course is required.', 'error');
+        return;
+      }
+      button.closest('.course-row').remove();
+    }
+
+    /**
+     * Populate the form with sample courses.
+     */
+    function resetSampleCourses() {
+      const container = document.getElementById('course-rows');
+      container.innerHTML = '';
+      SAMPLE_COURSES.forEach((c) => addCourseRow(c.name, c.credits, c.grade));
+      hideStatusAndResult();
+    }
+
+    /**
+     * Read and validate courses from the DOM.
+     */
+    function collectCourses() {
+      const rows = document.querySelectorAll('.course-row');
+      const courses = [];
+
+      rows.forEach((row, index) => {
+        const name = row.querySelector('.course-name').value.trim();
+        const credits = parseFloat(row.querySelector('.course-credits').value);
+        const rawGrade = row.querySelector('.course-grade').value.trim();
+
+        if (!name) {
+          throw new Error(`Course #${index + 1}: Please enter a course name.`);
+        }
+        if (isNaN(credits) || credits <= 0 || credits > 10) {
+          throw new Error(`Course #${index + 1}: Credits must be between 0.5 and 10.`);
+        }
+        if (!rawGrade) {
+          throw new Error(`Course #${index + 1}: Please enter a grade (e.g., A+ or 8.5).`);
+        }
+
+        const numericGrade = Number(rawGrade);
+        const gradeValue = !isNaN(numericGrade) ? numericGrade : rawGrade.toUpperCase();
+
+        courses.push({
+          name,
+          credits,
+          grade: gradeValue
+        });
+      });
+
+      return courses;
+    }
+
+    /**
+     * Test connectivity to the FastAPI root health endpoint GET /.
+     */
+    async function pingBackend() {
+      const baseUrl = document.getElementById('api-url').value.trim().replace(/\/+$/, '');
+      const badge = document.getElementById('connection-badge');
+
+      try {
+        const res = await fetch(`${baseUrl}/`);
+        const data = await res.json();
+        badge.className = 'inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Connected';
+        showStatus(`Backend responded: "${data.message || 'OK'}"`, 'success');
+      } catch (err) {
+        badge.className = 'inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Offline Mode';
+        showStatus('Unable to reach the server right now. Offline calculation mode is active.', 'error');
+      }
+    }
+
+    /**
+     * Submit the payload to POST /gpa/sgpa or POST /gpa/cgpa on the FastAPI backend.
+     */
+    async function submitCalculation() {
+      hideStatusAndResult();
+      const btn = document.getElementById('calculate-btn');
+      const originalText = btn.textContent;
+      const baseUrl = document.getElementById('api-url').value.trim().replace(/\/+$/, '');
+
+      let payload;
+      let endpoint;
+
+      try {
+        const courses = collectCourses();
+        if (currentMode === 'sgpa') {
+          endpoint = '/gpa/sgpa';
+          payload = { courses };
+        } else {
+          const prevCgpa = parseFloat(document.getElementById('prev-cgpa').value);
+          const prevCredits = parseFloat(document.getElementById('prev-credits').value);
+          if (isNaN(prevCgpa) || prevCgpa < 0 || prevCgpa > 10) {
+            throw new Error('Previous CGPA must be between 0.0 and 10.0.');
+          }
+          if (isNaN(prevCredits) || prevCredits <= 0) {
+            throw new Error('Previous credits must be greater than 0.');
+          }
+          endpoint = '/gpa/cgpa';
+          payload = {
+            previous_cgpa: prevCgpa,
+            previous_credits: prevCredits,
+            current_courses: courses
+          };
+        }
+      } catch (validationErr) {
+        showStatus(validationErr.message, 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Calculating...';
+      const startTime = performance.now();
+
+      try {
+        const response = await fetch(`${baseUrl}${endpoint}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        const elapsed = Math.round(performance.now() - startTime);
+
+        if (!response.ok) {
+          const detail = Array.isArray(data.detail)
+            ? data.detail.map((d) => d.msg).join('; ')
+            : data.detail || 'Validation failed on server.';
+          showStatus(detail, 'error');
+          return;
+        }
+
+        renderResult(data, `Source: Live API (POST ${endpoint})`, `${elapsed} ms`);
+      } catch (networkErr) {
+        try {
+          const fallbackResult = calculateLocally(payload);
+          renderResult(fallbackResult, 'Source: Calculated Locally', 'Offline');
+        } catch (localErr) {
+          showStatus(localErr.message, 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    /**
+     * Local mirror of app/services/calculator.py for offline resilience.
+     */
+    function calculateLocally(payload) {
+      const resolveGrade = (g) => {
+        if (typeof g === 'number') {
+          if (g < 0 || g > 10) throw new Error('Grade point must be between 0 and 10.');
+          return g;
+        }
+        const upper = String(g).trim().toUpperCase();
+        if (!(upper in GRADE_POINTS)) {
+          throw new Error(`Invalid grade "${g}". Allowed: O, A+, A, B+, B, C, P, F or 0–10.`);
+        }
+        return GRADE_POINTS[upper];
+      };
+
+      const getVerdict = (gpa) => {
+        if (gpa >= 8.5) return 'First Class with Distinction';
+        if (gpa >= 7.0) return 'First Class';
+        if (gpa >= 6.0) return 'Second Class';
+        if (gpa >= 4.0) return 'Pass';
+        return 'Fail';
+      };
+
+      if (currentMode === 'sgpa') {
+        const totalCredits = payload.courses.reduce((sum, c) => sum + c.credits, 0);
+        const weightedPoints = payload.courses.reduce((sum, c) => sum + c.credits * resolveGrade(c.grade), 0);
+        const sgpa = Number((weightedPoints / totalCredits).toFixed(2));
+        return { total_credits: totalCredits, gpa: sgpa, verdict: getVerdict(sgpa) };
+      } else {
+        const prevPoints = payload.previous_cgpa * payload.previous_credits;
+        const currCredits = payload.current_courses.reduce((sum, c) => sum + c.credits, 0);
+        const currPoints = payload.current_courses.reduce((sum, c) => sum + c.credits * resolveGrade(c.grade), 0);
+        const combinedCredits = payload.previous_credits + currCredits;
+        const cgpa = Number(((prevPoints + currPoints) / combinedCredits).toFixed(2));
+        return { total_credits: combinedCredits, gpa: cgpa, verdict: getVerdict(cgpa) };
+      }
+    }
+
+    /**
+     * Display the calculated GPA card.
+     */
+    function renderResult(data, sourceLabel, latencyText) {
+      document.getElementById('result-label').textContent =
+        currentMode === 'sgpa' ? 'Calculated SGPA' : 'Calculated CGPA';
+      document.getElementById('result-gpa').textContent = Number(data.gpa).toFixed(2);
+      document.getElementById('result-verdict').textContent = data.verdict;
+      document.getElementById('result-credits').textContent = data.total_credits;
+      document.getElementById('result-source').textContent = sourceLabel;
+      document.getElementById('result-latency').textContent = latencyText;
+      document.getElementById('result-card').classList.remove('hidden');
+    }
+
+    /**
+     * Show status or validation alert banner.
+     */
+    function showStatus(message, type) {
+      const box = document.getElementById('status-box');
+      box.classList.remove('hidden', 'bg-rose-50', 'text-rose-700', 'border-rose-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+      if (type === 'error') {
+        box.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+      } else {
+        box.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+      }
+      box.textContent = message;
+    }
+
+    function hideStatusAndResult() {
+      document.getElementById('status-box').classList.add('hidden');
+      document.getElementById('result-card').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initialize default rows on load
+    resetSampleCourses();
+  </script>
+</body>
+</html>
